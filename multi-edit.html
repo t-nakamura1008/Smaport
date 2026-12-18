@@ -557,11 +557,12 @@ discountFields.forEach(([field, label, type]) => {
         const input = document.createElement("input");
 
         input.id = `${field}_${i}`;
-        input.type = type;
+        input.type = type === "number" ? "text" : type;
 
-        if(type === "number"){
-            input.min = "0";
-        }
+       if(type === "number"){
+    input.inputMode = "decimal";
+    input.placeholder = "例：11,000円";
+}
 
         td.appendChild(input);
         tr.appendChild(td);
@@ -1057,18 +1058,26 @@ async function saveAll(){
 ...Object.fromEntries(
     discountFields.map(([field, label, type]) => {
 
-        const value =
-            document.getElementById(
-                `${field}_${i+1}`
-            ).value;
+        const value = document.getElementById(
+            `${field}_${i+1}`
+        ).value.trim();
 
-        return [
-            field,
-            type === "number"
-                ? Number(value || 0)
-                : value || null
-        ];
+        if(type === "number"){
+
+            const cleaned = value.replace(/[円,\s]/g, "");
+
+            if(cleaned !== "" && !/^\d+$/.test(cleaned)){
+                throw new Error(
+                    `${label}の金額を確認してください：${value}`
+                );
+            }
+
+            return [field, cleaned === "" ? 0 : Number(cleaned)];
+        }
+
+        return [field, value || null];
     })
+)
 )
 
             })
