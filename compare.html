@@ -382,7 +382,27 @@ onchange="saveStaffDecision()">
 
     <td id="price2">-</td>
 </tr>
-    
+
+<!-- 頭金 -->
+<tr>
+    <td>💰 頭金</td>
+    <td id="downPayment1">-</td>
+    <td id="downPayment2">-</td>
+</tr>
+
+<!-- 期間限定割引 -->
+<tr>
+    <td>🎁 期間限定割引</td>
+    <td id="limitedDiscount1">-</td>
+    <td id="limitedDiscount2">-</td>
+</tr>
+
+<!-- 割引終了日 -->
+<tr>
+    <td>📅 割引終了日</td>
+    <td id="discountEnd1">-</td>
+    <td id="discountEnd2">-</td>
+</tr>    
 
 <tr>
     <td>カエドキ1～23回</td>
@@ -500,6 +520,77 @@ sessionStorage.removeItem(
 
 loadPhones();
 
+// 頭金・期間限定割引の表示
+function showDiscountInfo(phone, plan, number){
+
+    const suffix = {
+        change: "",
+        mnp: "_mnp",
+        new: "_new",
+        poikatsu: "_poikatsu"
+    }[plan];
+
+    const downPaymentEl =
+        document.getElementById("downPayment" + number);
+
+    const discountEl =
+        document.getElementById("limitedDiscount" + number);
+
+    const endDateEl =
+        document.getElementById("discountEnd" + number);
+
+    if(!phone || suffix === undefined){
+        downPaymentEl.textContent = "-";
+        discountEl.textContent = "-";
+        endDateEl.textContent = "-";
+        return;
+    }
+
+    const downPayment =
+        Number(phone["down_payment" + suffix] || 0);
+
+    const discount =
+        Number(phone["limited_discount" + suffix] || 0);
+
+    const endDate =
+        phone["discount_end_date" + suffix];
+
+    // 日本時間で今日の日付を取得
+    const today = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).format(new Date());
+
+    // 終了日当日までは有効
+    const isActive =
+        discount > 0 &&
+        Boolean(endDate) &&
+        today <= endDate;
+
+    downPaymentEl.textContent =
+        downPayment.toLocaleString("ja-JP") + "円";
+
+    if(isActive){
+
+        discountEl.textContent =
+            "−" + discount.toLocaleString("ja-JP") + "円";
+
+        discountEl.style.color = "#EF4444";
+        discountEl.style.fontWeight = "bold";
+
+        endDateEl.textContent =
+            endDate.replaceAll("-", "/") + "まで";
+
+    }else{
+
+        discountEl.textContent = "-";
+        endDateEl.textContent = "-";
+
+    }
+}    
+
 function showPhone1(){
 
     const selectedId =
@@ -589,6 +680,7 @@ else{
         phone.monthly_24_47;
 
 }
+showDiscountInfo(phone, plan, 1);    
 document.getElementById("hosho1").textContent =phone.keitai_hosho;    
 document.getElementById("recommend1").textContent = phone.recommend;
 
@@ -695,7 +787,7 @@ else{
         phone.monthly_24_47;
 
 }
-
+  showDiscountInfo(phone, plan, 2);
   document.getElementById("hosho2").textContent =
     phone.keitai_hosho;
     
