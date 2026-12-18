@@ -211,7 +211,56 @@ ROM
 
 <input id="monthly_24_47_poikatsu" placeholder="ポイ活 24回目～47回目">
         
-        
+<hr>
+
+<h2>💰 頭金・期間限定割引</h2>
+
+<h3>【機種変更】</h3>
+
+<label>頭金</label>
+<input type="number" id="down_payment" min="0">
+
+<label>期間限定割引</label>
+<input type="number" id="limited_discount" min="0">
+
+<label>割引終了日</label>
+<input type="date" id="discount_end_date">
+
+<h3>【MNP】</h3>
+
+<label>頭金</label>
+<input type="number" id="down_payment_mnp" min="0">
+
+<label>期間限定割引</label>
+<input type="number" id="limited_discount_mnp" min="0">
+
+<label>割引終了日</label>
+<input type="date" id="discount_end_date_mnp">
+
+<h3>【新規】</h3>
+
+<label>頭金</label>
+<input type="number" id="down_payment_new" min="0">
+
+<label>期間限定割引</label>
+<input type="number" id="limited_discount_new" min="0">
+
+<label>割引終了日</label>
+<input type="date" id="discount_end_date_new">
+
+<h3>【ポイ活】</h3>
+
+<label>頭金</label>
+<input type="number" id="down_payment_poikatsu" min="0">
+
+<label>期間限定割引</label>
+<input type="number" id="limited_discount_poikatsu" min="0">
+
+<label>割引終了日</label>
+<input type="date" id="discount_end_date_poikatsu">
+
+<hr>
+     
  ケータイ補償
 <input id="keitai_hosho" placeholder="ケータイ補償">
 
@@ -393,7 +442,28 @@ monthly_24_47_poikatsu.value = data.monthly_24_47_poikatsu || "";
 keitai_hosho.value = data.keitai_hosho || "";    
 recommend.value = data.recommend;
 
+const extraFields = [
+  "down_payment",
+  "limited_discount",
+  "discount_end_date",
 
+  "down_payment_mnp",
+  "limited_discount_mnp",
+  "discount_end_date_mnp",
+
+  "down_payment_new",
+  "limited_discount_new",
+  "discount_end_date_new",
+
+  "down_payment_poikatsu",
+  "limited_discount_poikatsu",
+  "discount_end_date_poikatsu"
+];
+
+extraFields.forEach(field => {
+  document.getElementById(field).value = data[field] ?? "";
+});
+ 
 }
 
 loadPhone();
@@ -605,7 +675,27 @@ monthly_1_23_poikatsu: monthly_1_23_poikatsu.value,
 total_23months_poikatsu: total_23months_poikatsu.value,
 monthly_24_47_poikatsu: monthly_24_47_poikatsu.value,
             keitai_hosho: keitai_hosho.value,
-            recommend: recommend.value
+recommend: recommend.value,
+
+// 機種変更
+down_payment: Number(document.getElementById("down_payment").value || 0),
+limited_discount: Number(document.getElementById("limited_discount").value || 0),
+discount_end_date: document.getElementById("discount_end_date").value || null,
+
+// MNP
+down_payment_mnp: Number(document.getElementById("down_payment_mnp").value || 0),
+limited_discount_mnp: Number(document.getElementById("limited_discount_mnp").value || 0),
+discount_end_date_mnp: document.getElementById("discount_end_date_mnp").value || null,
+
+// 新規
+down_payment_new: Number(document.getElementById("down_payment_new").value || 0),
+limited_discount_new: Number(document.getElementById("limited_discount_new").value || 0),
+discount_end_date_new: document.getElementById("discount_end_date_new").value || null,
+
+// ポイ活
+down_payment_poikatsu: Number(document.getElementById("down_payment_poikatsu").value || 0),
+limited_discount_poikatsu: Number(document.getElementById("limited_discount_poikatsu").value || 0),
+discount_end_date_poikatsu: document.getElementById("discount_end_date_poikatsu").value || null
         })
         .eq("id", id);
 
@@ -629,13 +719,19 @@ monthly_24_47_poikatsu: monthly_24_47_poikatsu.value,
 
 async function saveReservation(){
 
-  const phoneId =
-    document.getElementById("phoneId")?.value;
+  const phoneId = Number(id);
 
-  if(!phoneId){
-    alert("先に機種を保存してください");
-    return;
-  }
+if (!Number.isSafeInteger(phoneId) || phoneId <= 0) {
+  alert("機種IDが取得できません");
+  return;
+}
+
+const reserveDate = document.getElementById("reserveDate").value;
+
+if (!reserveDate) {
+  alert("価格変更の適用日を入力してください");
+  return;
+}
 
   const { error } =
     await sb
