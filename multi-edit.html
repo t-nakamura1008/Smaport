@@ -175,6 +175,28 @@ textarea{
 
 }
 
+table{
+    width:100%;
+    table-layout:fixed;
+    border-collapse:collapse;
+}
+
+th:first-child,
+td:first-child{
+    width:200px;
+}
+
+td{
+    box-sizing:border-box;
+}
+
+td input,
+td textarea{
+    width:100%;
+    min-width:0;
+    box-sizing:border-box;
+}    
+
 </style>
 
 </head>
@@ -417,31 +439,18 @@ id="selectedCount">
 <td><input id="monthlyPoi2447_4"></td>
 </tr>
 
-<!-- ================================= -->
-<!-- 💰 頭金・期間限定割引 -->
-<!-- ================================= -->
-
-<tr>
+<!-- 頭金・期間限定割引 -->
+<tr id="discountInsertPoint">
     <td colspan="5"
-        style="background:#374151; color:#FDBA74;
-               font-weight:bold; text-align:center;">
+        style="
+            background:#374151;
+            color:#FDBA74;
+            font-weight:bold;
+            text-align:center;
+        ">
         💰 頭金・期間限定割引
     </td>
-</tr>
-
-<!-- 機種変更 -->
-
-<tr>
-    <td>機種変更 頭金</td>
-    <td><input type="number" min="0" id="down_payment_1"></td>
-    <td><input type="number" min="0" id="down_payment_2"></td>
-    <td><input type="number" min="0" id="down_payment_3"></td>
-    <td><input type="number" min="0" id="down_payment_4"></td>
-</tr>
-
-<tr>
-    <td>機種変更 期間限定割引</td>
-    <td><input type="number" min="0" id
+</tr>    
     
 <tr>
 <td>ケータイ補償</td>
@@ -534,8 +543,10 @@ const discountFields = [
 ];
 
 // 4機種分の入力欄を生成
-const discountBody =
-    document.getElementById("discountFields");
+const discountInsertPoint =
+    document.getElementById("discountInsertPoint");
+
+let lastRow = discountInsertPoint;
 
 discountFields.forEach(([field, label, type]) => {
 
@@ -561,9 +572,13 @@ discountFields.forEach(([field, label, type]) => {
         tr.appendChild(td);
     }
 
-    discountBody.appendChild(tr);
-});   
+    lastRow.after(tr);
+    lastRow = tr;
 
+});  
+
+async function loadPhones(){
+    
     const { data, error } =
         await sb
         .from("Phones")
@@ -597,9 +612,6 @@ discountFields.forEach(([field]) => {
     }
 
 });        
-
-async function loadPhones(){
-
 
 console.log(data);
 
