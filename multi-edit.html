@@ -417,6 +417,32 @@ id="selectedCount">
 <td><input id="monthlyPoi2447_4"></td>
 </tr>
 
+<!-- ================================= -->
+<!-- 💰 頭金・期間限定割引 -->
+<!-- ================================= -->
+
+<tr>
+    <td colspan="5"
+        style="background:#374151; color:#FDBA74;
+               font-weight:bold; text-align:center;">
+        💰 頭金・期間限定割引
+    </td>
+</tr>
+
+<!-- 機種変更 -->
+
+<tr>
+    <td>機種変更 頭金</td>
+    <td><input type="number" min="0" id="down_payment_1"></td>
+    <td><input type="number" min="0" id="down_payment_2"></td>
+    <td><input type="number" min="0" id="down_payment_3"></td>
+    <td><input type="number" min="0" id="down_payment_4"></td>
+</tr>
+
+<tr>
+    <td>機種変更 期間限定割引</td>
+    <td><input type="number" min="0" id
+    
 <tr>
 <td>ケータイ補償</td>
 <td><input id="hosho1"></td>
@@ -488,7 +514,55 @@ window.supabase.createClient(
     supabaseKey
 );
 
-async function loadPhones(){
+// 頭金・期間限定割引の項目定義
+const discountFields = [
+    ["down_payment", "機種変更 頭金", "number"],
+    ["limited_discount", "機種変更 期間限定割引", "number"],
+    ["discount_end_date", "機種変更 割引終了日", "date"],
+
+    ["down_payment_mnp", "MNP 頭金", "number"],
+    ["limited_discount_mnp", "MNP 期間限定割引", "number"],
+    ["discount_end_date_mnp", "MNP 割引終了日", "date"],
+
+    ["down_payment_new", "新規 頭金", "number"],
+    ["limited_discount_new", "新規 期間限定割引", "number"],
+    ["discount_end_date_new", "新規 割引終了日", "date"],
+
+    ["down_payment_poikatsu", "ポイ活 頭金", "number"],
+    ["limited_discount_poikatsu", "ポイ活 期間限定割引", "number"],
+    ["discount_end_date_poikatsu", "ポイ活 割引終了日", "date"]
+];
+
+// 4機種分の入力欄を生成
+const discountBody =
+    document.getElementById("discountFields");
+
+discountFields.forEach(([field, label, type]) => {
+
+    const tr = document.createElement("tr");
+
+    const title = document.createElement("td");
+    title.textContent = label;
+    tr.appendChild(title);
+
+    for(let i = 1; i <= 4; i++){
+
+        const td = document.createElement("td");
+        const input = document.createElement("input");
+
+        input.id = `${field}_${i}`;
+        input.type = type;
+
+        if(type === "number"){
+            input.min = "0";
+        }
+
+        td.appendChild(input);
+        tr.appendChild(td);
+    }
+
+    discountBody.appendChild(tr);
+});   
 
     const { data, error } =
         await sb
@@ -503,7 +577,29 @@ async function loadPhones(){
 
     }
 
+ // 選択した機種IDの順番に並べ替え
+data.sort((a, b) => {
+    return ids.findIndex(id => String(id) === String(a.id))
+         - ids.findIndex(id => String(id) === String(b.id));
+});   
+
 window.phones = data;
+
+// 頭金・期間限定割引の読み込み
+discountFields.forEach(([field]) => {
+
+    for(let i = 1; i <= 4; i++){
+
+        const input =
+            document.getElementById(`${field}_${i}`);
+
+        input.value = data[i - 1]?.[field] ?? "";
+    }
+
+});        
+
+async function loadPhones(){
+
 
 console.log(data);
 
@@ -946,9 +1042,27 @@ async function saveAll(){
                     ).value,
 
                 recommend:
-                    document.getElementById(
-                        `recommend${i+1}`
-                    ).value
+    document.getElementById(
+        `recommend${i+1}`
+    ).value,
+
+// 頭金・期間限定割引
+...Object.fromEntries(
+    discountFields.map(([field, label, type]) => {
+
+        const value =
+            document.getElementById(
+                `${field}_${i+1}`
+            ).value;
+
+        return [
+            field,
+            type === "number"
+                ? Number(value || 0)
+                : value || null
+        ];
+    })
+)
 
             })
             .eq(
